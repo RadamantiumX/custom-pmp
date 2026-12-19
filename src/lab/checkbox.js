@@ -2,6 +2,12 @@ import { checkbox, Separator, select } from "@inquirer/prompts"
 import ansiColors from "ansi-colors"
 import { sentenceMaker } from "./reduce.js"
 const pkgs = ["nodemon", "react", "cors"]
+// TODO: this can be work
+const pkgWs =  [
+    ["api", "nodemon"],
+    ["client", "nodemon"],
+    ["client", "react"],
+  ]
 const ws = [
   {
     name: "API",
@@ -20,6 +26,24 @@ const ws = [
   },
 ]
 
+const opts = [
+  {
+    name: "DEV",
+    value: ["--save-dev"],
+    
+  },
+   {
+    name: "PROD",
+    value: ["--save-prod"],
+    
+  },
+   {
+    name: "PEER",
+    value: ["--save-peer"],
+    
+  },
+]
+
 const dev = [
   {
     name:"DEV",
@@ -32,14 +56,14 @@ function mergedArrays(packageArray, wsArray){
         w = { name: w.name, value: [w.value, curr].flat()  }
         return w
        })
-        acc.push(new Separator(ansiColors.bgCyan(curr.toUpperCase())),...mixed)
+        acc.push(new Separator(ansiColors.bgCyan(Array.isArray(curr) ? curr.join(" ").toUpperCase() :curr.toUpperCase())),...mixed)
         return acc
     },[])
 
     return combine
 }
    
-
+const mixedWs = mergedArrays(pkgs, ws)
 const isValidAmountOfChoices = async(answers, arrayPkg) =>{
    console.log(answers.value)
    const outsider = []
@@ -57,14 +81,13 @@ const isValidAmountOfChoices = async(answers, arrayPkg) =>{
       return true
 }
 
-const mixedWs = mergedArrays(pkgs, ws)
+
 // const mixedDev = mergedArrays(pkgs, dev)
 
-const question = await checkbox({
+const initialQuestion = await checkbox({
      message: 'Select any choice',
-    choices: mixedWs,
+    choices: mergedArrays(pkgs, ws),
     loop: false,
-    validate:(answers) => {isValidAmountOfChoices(answers, pkgs); console.log(answers)},
     theme:{
       style:{
         renderSelectedChoices:()=> { return 'Done' },
@@ -72,8 +95,22 @@ const question = await checkbox({
       },
     
     }
-  })   
- 
+  })  
+
+  const secondQuestion = await checkbox({
+     message: 'Select any choice',
+    choices: mergedArrays(initialQuestion, opts),
+    loop: false,
+    theme:{
+      style:{
+        renderSelectedChoices:()=> { return 'Done' },
+        
+      },
+    
+    }
+  })  
+
+ console.log(secondQuestion)
 //  const anotherQuestion = await checkbox({
 //    message: 'Its dev?',
 //    choices: mixedDev, 
